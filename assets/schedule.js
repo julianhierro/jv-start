@@ -50,6 +50,12 @@ window.JVCalls = (function () {
     }
   }
 
+  // short zone name in the viewer's zone, e.g. EST / CST / PST (falls back to GMT+1 etc.)
+  function tzAbbr(date, tz) {
+    const o = { timeZoneName: 'short' }; if (tz) o.timeZone = tz;
+    return new Intl.DateTimeFormat('en-US', o).formatToParts(date).find(p => p.type === 'timeZoneName').value;
+  }
+
   async function render(el, noteEl) {
     const fmtT = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
     const fmtD = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
@@ -65,14 +71,14 @@ window.JVCalls = (function () {
         const live = start <= now && now < end;
         return `<div class="call${live ? ' live' : ''}"><div class="day">${fmtD.format(start)}s</div>
           <div class="info"><div class="name">${esc(c.name)}</div>
-          <div class="time">${fmtT.format(start)} – ${fmtT.format(end)}</div>
+          <div class="time">${fmtT.format(start)} – ${fmtT.format(end)} <span class="tz">${tzAbbr(start)}</span></div>
           <div class="next">${live ? 'Happening now' : 'Next: ' + fmtN.format(start)}</div></div>
           <a class="join" href="${esc(c.join_url)}" target="_blank" rel="noopener">Join</a></div>`;
       }).join('');
-      if (noteEl) noteEl.textContent = 'Times shown in your time zone (' + Intl.DateTimeFormat().resolvedOptions().timeZone + ').';
+      if (noteEl) noteEl.textContent = 'Times shown in your time zone: ' + tzAbbr(new Date()) + ' (' + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, ' ') + ').';
     } catch (e) {
       el.innerHTML = '<p>Could not load the schedule. Please refresh the page.</p>';
     }
   }
-  return { load, save, next, render };
+  return { load, save, next, render, tzAbbr };
 })();

@@ -59,7 +59,9 @@
 <script src="/assets/schedule.js"></script>
 <script>
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const ZONES = ['America/Cancun','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Mexico_City','Europe/London','Europe/Madrid','UTC'];
+const ZONES = ['America/Cancun','America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Mexico_City','Europe/London','Europe/Madrid','UTC'];
+const ZONE_NAMES = {'America/Cancun':'Cancun','America/New_York':'Eastern','America/Chicago':'Central','America/Denver':'Mountain','America/Phoenix':'Arizona','America/Los_Angeles':'Pacific','America/Mexico_City':'Mexico City','Europe/London':'London','Europe/Madrid':'Madrid','UTC':'UTC'};
+const zoneLabel = z => (ZONE_NAMES[z] || z) + ' (' + JVCalls.tzAbbr(new Date(), z) + ')';
 const DEFAULT_URL = 'https://us02web.zoom.us/j/3865460767';
 let pass = sessionStorage.getItem('jvcalls') || '';
 const $ = id => document.getElementById(id);
@@ -74,7 +76,7 @@ function rowHTML(c) {
     <label><span class="lbl">Start</span><input type="time" data-k="start_time" value="${esc((c.start_time||'10:00').slice(0,5))}"></label>
     <label><span class="lbl">End</span><input type="time" data-k="end_time" value="${esc((c.end_time||'11:00').slice(0,5))}"></label>
     <button class="del" title="Remove call">&times;</button>
-    <label class="tz"><span class="lbl">Time zone</span><select data-k="tz">${zones.map(z=>`<option${z==tz?' selected':''}>${z}</option>`).join('')}</select></label>
+    <label class="tz"><span class="lbl">Time zone</span><select data-k="tz">${zones.map(z=>`<option value="${z}"${z==tz?' selected':''}>${zoneLabel(z)}</option>`).join('')}</select></label>
     <label class="url" style="grid-column:3/5"><span class="lbl">Join link</span><input data-k="join_url" value="${esc(c.join_url || DEFAULT_URL)}"></label>
   </div>`;
 }
