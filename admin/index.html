@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Schedule Admin | Jacked Vegans</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  [hidden] { display: none !important; }
+  .page { max-width: 900px; padding-top: 30px; }
+  .gate { max-width: 360px; margin: 60px auto; display: grid; gap: 10px; }
+  input, select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; width: 100%; background: #fff; }
+  input:focus, select:focus { outline: 2px solid rgba(42,157,71,.35); border-color: var(--green); }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer; background: var(--green); color: #fff; }
+  .btn:hover { background: var(--green-dark); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--green); background: #fff; }
+  .row { display: grid; grid-template-columns: 2.2fr 1.1fr .9fr .9fr 36px; gap: 8px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  .row .url { grid-column: 1 / 5; }
+  .row .tz { grid-column: 1 / 3; }
+  .del { background: none; border: 0; font-size: 20px; color: #b33; cursor: pointer; grid-row: 1; grid-column: 5; }
+  .lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .bar { display: flex; gap: 10px; align-items: center; margin: 16px 0 30px; flex-wrap: wrap; }
+  #msg { color: var(--muted); font-size: 14px; }
+  #msg.ok { color: var(--green-dark); font-weight: 600; }
+  #msg.err { color: #b33; font-weight: 600; }
+  .preview-h { margin-top: 40px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr 1fr; } .row .name, .row .url, .row .tz { grid-column: 1 / 3; } .del { grid-column: 2; justify-self: end; grid-row: auto; } }
+</style>
+</head>
+<body>
+<header class="cover"><a href="/"><img src="/assets/cover.png" alt="Jacked Vegans"></a></header>
+<main class="page">
+  <div id="gate" class="gate">
+    <h2 style="margin:0">Call Schedule Admin</h2>
+    <input id="pw" type="password" placeholder="Passcode" autocomplete="current-password">
+    <button class="btn" id="enter">Enter</button>
+    <div id="gmsg" class="lbl"></div>
+  </div>
+
+  <div id="app" hidden>
+    <a class="back" href="/call-schedule/">&larr; View Call Schedule page</a>
+    <h1>Call Schedule Admin</h1>
+    <p style="color:var(--muted)">Set each call in its own time zone. Clients see it converted to theirs automatically. Click <strong>Save</strong> to publish.</p>
+    <div id="rows"></div>
+    <div class="bar">
+      <button class="btn ghost" id="add">+ Add call</button>
+      <button class="btn" id="save">Save</button>
+      <span id="msg"></span>
+    </div>
+    <h3 class="preview-h">Live preview (your time zone)</h3>
+    <div class="schedule" id="schedule"></div>
+    <p class="tz-note" id="tz-note"></p>
+  </div>
+</main>
+<script src="/assets/schedule.js"></script>
+<script>
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const ZONES = ['America/Cancun','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Mexico_City','Europe/London','Europe/Madrid','UTC'];
+const DEFAULT_URL = 'https://us02web.zoom.us/j/3865460767';
+let pass = sessionStorage.getItem('jvcalls') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function rowHTML(c) {
+  const tz = c.tz || 'America/Cancun';
+  const zones = ZONES.includes(tz) ? ZONES : [tz, ...ZONES];
+  return `<div class="row">
+    <label class="name"><span class="lbl">Call name</span><input data-k="name" value="${esc(c.name)}"></label>
+    <label><span class="lbl">Day</span><select data-k="weekday">${DAYS.map((d,i)=>`<option value="${i}"${i==c.weekday?' selected':''}>${d}</option>`).join('')}</select></label>
+    <label><span class="lbl">Start</span><input type="time" data-k="start_time" value="${esc((c.start_time||'10:00').slice(0,5))}"></label>
+    <label><span class="lbl">End</span><input type="time" data-k="end_time" value="${esc((c.end_time||'11:00').slice(0,5))}"></label>
+    <button class="del" title="Remove call">&times;</button>
+    <label class="tz"><span class="lbl">Time zone</span><select data-k="tz">${zones.map(z=>`<option${z==tz?' selected':''}>${z}</option>`).join('')}</select></label>
+    <label class="url" style="grid-column:3/5"><span class="lbl">Join link</span><input data-k="join_url" value="${esc(c.join_url || DEFAULT_URL)}"></label>
+  </div>`;
+}
+function collect() {
+  return [...document.querySelectorAll('.row')].map(r => {
+    const o = {}; r.querySelectorAll('[data-k]').forEach(i => o[i.dataset.k] = i.value.trim()); o.weekday = +o.weekday; return o;
+  });
+}
+function draw(calls) {
+  $('rows').innerHTML = calls.map(rowHTML).join('');
+  $('rows').querySelectorAll('.del').forEach(b => b.onclick = () => { b.closest('.row').remove(); dirty(); });
+  $('rows').querySelectorAll('input,select').forEach(i => i.oninput = dirty);
+}
+function dirty() { $('msg').className = ''; $('msg').textContent = 'Unsaved changes'; }
+function preview() { JVCalls.render($('schedule'), $('tz-note')); }
+
+async function enter() {
+  pass = pass || $('pw').value;
+  // verify passcode with a no-op read-then-save of current data
+  try {
+    const calls = await JVCalls.load();
+    await JVCalls.save(pass, calls.map(({name,weekday,start_time,end_time,tz,join_url}) => ({name,weekday,start_time,end_time,tz,join_url})));
+    sessionStorage.setItem('jvcalls', pass);
+    $('gate').hidden = true; $('app').hidden = false;
+    draw(calls); preview();
+  } catch (e) {
+    sessionStorage.removeItem('jvcalls'); pass = '';
+    $('gmsg').textContent = 'Wrong passcode';
+  }
+}
+$('enter').onclick = enter;
+$('pw').onkeydown = e => { if (e.key === 'Enter') enter(); };
+$('add').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHTML({name:'', weekday:1, start_time:'10:00', end_time:'11:00'})); draw(collect()); dirty(); };
+$('save').onclick = async () => {
+  const calls = collect();
+  if (calls.some(c => !c.name || !c.start_time || !c.end_time)) { $('msg').className='err'; $('msg').textContent = 'Every call needs a name, start and end time.'; return; }
+  $('msg').className=''; $('msg').textContent = 'Saving…';
+  try { await JVCalls.save(pass, calls); $('msg').className='ok'; $('msg').textContent = 'Saved. Live on the Call Schedule page.'; preview(); }
+  catch (e) { $('msg').className='err'; $('msg').textContent = 'Save failed: ' + e.message; }
+};
+if (pass) enter();
+</script>
+</body>
+</html>

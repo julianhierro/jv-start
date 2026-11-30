@@ -18,7 +18,12 @@
 <div class="page-icon">🗓️</div>
 <h1>Call Schedule</h1>
 <p>Link to join all the calls: <a href="https://us02web.zoom.us/j/3865460767" target="_blank" rel="noopener">https://us02web.zoom.us/j/3865460767</a></p>
-<div class="embed"><iframe src="https://indify.co/widgets/live/calendar/dCT5i9k5fdBFX5TzsBpy" title="Call calendar"></iframe></div>
+
+<div class="schedule" id="schedule"></div>
+<p class="tz-note" id="tz-note"></p>
+<script src="/assets/schedule.js"></script>
+<script>JVCalls.render(document.getElementById('schedule'), document.getElementById('tz-note'));</script>
+
 </main>
 <footer>&copy; Jacked Vegans</footer>
 <script>

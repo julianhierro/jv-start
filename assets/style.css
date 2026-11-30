@@ -85,3 +85,21 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px
   .toggle-body { padding: 4px 14px 14px; }
   .indent { padding-left: 14px; }
 }
+
+/* call schedule */
+.schedule { display: grid; gap: 12px; margin: 18px 0 8px; }
+.call { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; }
+.call .day { flex: none; width: 112px; font-weight: 800; color: var(--green-dark); font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+.call .info { flex: 1; min-width: 0; }
+.call .name { font-weight: 700; font-size: 17px; }
+.call .time { color: var(--ink); }
+.call .next { color: var(--muted); font-size: 14px; }
+.call .join { flex: none; background: var(--green); color: #fff; text-decoration: none; font-weight: 700; padding: 9px 18px; border-radius: 999px; }
+.call .join:hover { background: var(--green-dark); color: #fff; }
+.tz-note { color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) {
+  .call { flex-wrap: wrap; gap: 6px 14px; }
+  .call .day { width: 100%; }
+}
+.call.live { border-color: var(--green); box-shadow: 0 0 0 3px rgba(42,157,71,.15); }
+.call.live .next { color: var(--green-dark); font-weight: 700; }

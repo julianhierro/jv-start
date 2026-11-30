@@ -136,11 +136,21 @@ def render_block(bid):
     if t == "image":
         return (f'<figure><img src="{IMAGES["image"]}" alt="Progress picture examples" loading="lazy"></figure>')
     if t == "embed":
-        src = b.get("format", {}).get("display_source") or rich(p.get("source"))
-        return f'<div class="embed"><iframe src="{esc(src)}" title="Call calendar"></iframe></div>'
+        # The old Indify widget showed Julian's whole calendar (personal events too).
+        # Replaced with the weekly call schedule only.
+        return SCHEDULE_HTML
     if t == "page":
         return ""
     return f"<p>{txt}</p>" if txt else ""
+
+
+# Weekly calls live in Supabase (jv_calls table) and are managed at /admin/.
+SCHEDULE_HTML = """
+<div class="schedule" id="schedule"></div>
+<p class="tz-note" id="tz-note"></p>
+<script src="/assets/schedule.js"></script>
+<script>JVCalls.render(document.getElementById('schedule'), document.getElementById('tz-note'));</script>
+"""
 
 
 def shell(title, body, *, home=False, icon=""):
