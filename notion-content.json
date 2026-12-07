@@ -17957,11 +17957,11 @@
 "properties": {
 "title": [
 [
-"https://info.jackedvegan.com/jacked-vegan-client-questionnaire",
+"https://intake.jackedvegans.com/",
 [
 [
 "a",
-"https://info.jackedvegan.com/jacked-vegan-client-questionnaire"
+"https://intake.jackedvegans.com/"
 ]
 ]
 ]
@@ -17993,7 +17993,7 @@
 ],
 "o": "start",
 "l": 62,
-"c": "https://info.jackedvegan.com/jacked-vegan-client-questionnaire",
+"c": "https://intake.jackedvegans.com/",
 "b": [
 {
 "t": "a",
@@ -18019,7 +18019,7 @@
 },
 "a": [
 "a",
-"https://info.jackedvegan.com/jacked-vegan-client-questionnaire"
+"https://intake.jackedvegans.com/"
 ]
 }
 ],
