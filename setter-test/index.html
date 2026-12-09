@@ -117,7 +117,7 @@
 
 <div class="sheet" id="logSheet" hidden><div class="card">
   <h2>Live activity</h2>
-  <p class="sub">What the setter did on real Instagram chats, newest first. In Test, it only answers contacts tagged <b>jv-setter-test</b> in GoHighLevel.</p>
+  <p class="sub">What the setter did on real Instagram chats, newest first. In Test, it only answers contacts tagged <b>jv-setter-test</b> in ManyChat. Tag a contact <b>jv-setter-off</b> to keep the setter out of their chat.</p>
   <div id="logList"></div>
   <div class="row"><button class="btn ghost" id="lClose" type="button">Close</button></div>
 </div></div>
@@ -257,15 +257,15 @@ function paintLive(mode){ document.querySelectorAll('#liveSeg button').forEach(b
 async function loadLive(){ try{ const r=await call({action:'live_get'}); paintLive(r.mode); return r; }catch(e){ return null; } }
 document.querySelectorAll('#liveSeg button').forEach(b=>b.onclick=async()=>{
   const v=b.dataset.v;
-  if(v==='on' && !confirm('Turn the setter ON for new Instagram DMs on @julianhierro?')) return;
+  if(v==='on' && !confirm('Turn the setter ON for every Instagram DM ManyChat sends it on @julianhierro?')) return;
   const r=await call({action:'live_set',mode:v}); if(r.error){ alert(r.error); return; } paintLive(r.mode);
 });
 $('#logBtn').onclick=async()=>{
   $('#logSheet').hidden=false; const L=$('#logList'); L.innerHTML='<div class="empty">Loading…</div>';
   const r=await loadLive(); L.innerHTML='';
   const items=(r&&r.log)||[]; if(!items.length){ L.appendChild(el('empty','Nothing yet.')); return; }
-  items.forEach(it=>{ const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.who?' · '+it.who:''))); d.appendChild(el('a', it.did)); if(it.text) d.appendChild(el('t', it.text));
-    if(it.link){ const a=document.createElement('a'); a.href=it.link; a.target='_blank'; a.textContent='Open in GoHighLevel'; a.style.cssText='font-size:12px;color:#3797f0'; d.appendChild(a); }
+  items.forEach(it=>{ const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.who?' · '+it.who:'')+(it.ig?' (@'+it.ig+')':''))); d.appendChild(el('a', it.did)); if(it.text) d.appendChild(el('t', it.text));
+    if(it.link){ const a=document.createElement('a'); a.href=it.link; a.target='_blank'; a.textContent='Open chat in ManyChat'; a.style.cssText='font-size:12px;color:#3797f0'; d.appendChild(a); }
     L.appendChild(d); });
 };
 $('#lClose').onclick=()=>{ $('#logSheet').hidden=true; };
