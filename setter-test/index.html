@@ -75,6 +75,10 @@
     <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
     <button class="btn ghost" id="reset" type="button">Start over</button>
   </header>
+  <div class="live"><b>Live on @julianhierro:</b>
+    <div class="seg" id="liveSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="test">Test (tagged only)</button><button type="button" data-v="on">On</button></div>
+    <a id="logBtn">Activity</a>
+  </div>
   <div class="live"><b>Chat type:</b>
     <div class="seg" id="modeSeg"><button type="button" data-v="inbound" class="on">Inbound (they DM us)</button><button type="button" data-v="outbound">Outbound (we DM first)</button></div>
   </div>
@@ -110,6 +114,13 @@
 </div></div>
 
 
+
+<div class="sheet" id="logSheet" hidden><div class="card">
+  <h2>Live activity</h2>
+  <p class="sub">What the setter did on real Instagram chats, newest first. In Test, it only answers contacts tagged <b>jv-setter-test</b> in GoHighLevel.</p>
+  <div id="logList"></div>
+  <div class="row"><button class="btn ghost" id="lClose" type="button">Close</button></div>
+</div></div>
 
 <div class="sheet" id="knowsSheet" hidden><div class="card">
   <h2>What it knows</h2>
@@ -242,6 +253,23 @@ $('#knowsBtn').onclick=async()=>{ $('#knowsSheet').hidden=false; $('#knowsList')
 $('#kClose').onclick=()=>{ $('#knowsSheet').hidden=true; };
 
 
+function paintLive(mode){ document.querySelectorAll('#liveSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===mode)); }
+async function loadLive(){ try{ const r=await call({action:'live_get'}); paintLive(r.mode); return r; }catch(e){ return null; } }
+document.querySelectorAll('#liveSeg button').forEach(b=>b.onclick=async()=>{
+  const v=b.dataset.v;
+  if(v==='on' && !confirm('Turn the setter ON for new Instagram DMs on @julianhierro?')) return;
+  const r=await call({action:'live_set',mode:v}); if(r.error){ alert(r.error); return; } paintLive(r.mode);
+});
+$('#logBtn').onclick=async()=>{
+  $('#logSheet').hidden=false; const L=$('#logList'); L.innerHTML='<div class="empty">Loading…</div>';
+  const r=await loadLive(); L.innerHTML='';
+  const items=(r&&r.log)||[]; if(!items.length){ L.appendChild(el('empty','Nothing yet.')); return; }
+  items.forEach(it=>{ const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.who?' · '+it.who:''))); d.appendChild(el('a', it.did)); if(it.text) d.appendChild(el('t', it.text));
+    if(it.link){ const a=document.createElement('a'); a.href=it.link; a.target='_blank'; a.textContent='Open in GoHighLevel'; a.style.cssText='font-size:12px;color:#3797f0'; d.appendChild(a); }
+    L.appendChild(d); });
+};
+$('#lClose').onclick=()=>{ $('#logSheet').hidden=true; };
+
 async function refreshPendingCount(){ try{ const r=await call({action:'pending_list'}); $('#pendN').textContent=(r.items||[]).length; return r.items||[]; }catch(e){ return []; } }
 function renderPending(items){
   const L=$('#pendList'); L.innerHTML='';
@@ -265,6 +293,7 @@ async function unlock(pc){
   if(!r.script) throw new Error('no script');
   try{ localStorage.setItem(LS,pc); }catch(e){}
   $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  loadLive();
   const items=await refreshPendingCount();
   // Opened from a Telegram "Teach it" link: jump straight to that question.
   const tid=new URLSearchParams(location.search).get('teach');
