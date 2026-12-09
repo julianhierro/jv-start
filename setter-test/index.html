@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jacked Vegans — AI Setter Test</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:#fafafa;color:#0b0b0c;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .gate{max-width:380px;margin:18vh auto;padding:28px;border:1px solid #e7e7ea;border-radius:16px;background:#fff;text-align:center}
+  .gate h1{font-size:19px;margin:0 0 6px} .gate p{color:#5b5b63;font-size:13.5px;margin:0 0 16px}
+  input{font:inherit;font-size:15px;border:1px solid #d5d5da;border-radius:10px;padding:10px 12px;outline:0;background:#fff}
+  input:focus{border-color:#0b0b0c}
+  .btn{font:inherit;font-weight:700;font-size:14px;border:1px solid #0b0b0c;background:#0b0b0c;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+  .btn.ghost{background:#fff;color:#0b0b0c;border-color:#d5d5da}
+  .btn:disabled{opacity:.5;cursor:default}
+  .gate input,.gate .btn{width:100%;margin-bottom:10px}
+  .app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid #eee;border-right:1px solid #eee}
+  header{padding:14px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header b{font-size:15px;flex:1}
+  header input{width:120px;padding:7px 10px;font-size:13px}
+  .note{font-size:12px;color:#5b5b63;padding:8px 16px;background:#f5f5f6;border-bottom:1px solid #eee}
+  .chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+  .msg{max-width:78%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+  .lead{align-self:flex-end;background:#3797f0;color:#fff;border-bottom-right-radius:6px}
+  .bot{align-self:flex-start;background:#efefef;border-bottom-left-radius:6px}
+  .who{font-size:10.5px;color:#8a8a93;margin:8px 4px 0}
+  .who.r{align-self:flex-end} .who.l{align-self:flex-start}
+  .handoff{align-self:stretch;border:1px solid #f0c36d;background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .handoff b{display:block;margin-bottom:3px}
+  .err{align-self:stretch;border:1px solid #f2b8b5;background:#fdecea;border-radius:12px;padding:10px 12px;font-size:13px}
+  .typing{align-self:flex-start;color:#8a8a93;font-size:13px;padding:4px 6px}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+  .teach{font:inherit;font-size:11.5px;font-weight:700;color:#3797f0;background:none;border:0;cursor:pointer;padding:2px 4px;align-self:flex-start}
+  .handoff .teach{margin-top:8px;padding:6px 10px;border:1px solid #3797f0;border-radius:8px;background:#fff}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .card{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+  .card h2{font-size:17px;margin:0 0 4px} .card p.sub{color:#5b5b63;font-size:13px;margin:0 0 14px}
+  .card label{display:block;font-size:12px;font-weight:700;color:#5b5b63;margin:12px 0 5px}
+  .card textarea{width:100%;font:inherit;font-size:14.5px;border:1px solid #d5d5da;border-radius:10px;padding:10px 12px;outline:0;resize:vertical}
+  .card textarea:focus{border-color:#0b0b0c}
+  .card .row{display:flex;gap:8px;margin-top:16px}
+  .card .row .btn{flex:1}
+  .seg{display:flex;gap:6px} .seg button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px;border-radius:10px;border:1px solid #d5d5da;background:#fff;cursor:pointer}
+  .seg button.on{background:#0b0b0c;color:#fff;border-color:#0b0b0c}
+  .known{border:1px solid #eee;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px}
+  .known .q{color:#5b5b63;font-size:12.5px} .known .a{margin:4px 0} .known .t{font-size:11.5px;color:#8a8a93}
+  .known .acts{display:flex;gap:10px;margin-top:6px} .known .acts button{font:inherit;font-size:12px;font-weight:700;background:none;border:0;cursor:pointer;padding:0;color:#3797f0}
+  .known .acts button.del{color:#c0392b}
+  .empty{color:#8a8a93;font-size:13.5px;padding:8px 0}
+  .live{padding:10px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+  .live b{font-size:13px} .live .seg{flex:1;min-width:240px} .live .seg button{padding:7px;font-size:12.5px}
+  .live .seg button.on[data-v="on"]{background:#1f8a3b;border-color:#1f8a3b}
+  .live .seg button.on[data-v="test"]{background:#b7791f;border-color:#b7791f}
+  .live a{font-size:12.5px;color:#3797f0;cursor:pointer}
+  form input{flex:1}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <h1>Jacked Vegans AI Setter — test chat</h1>
+  <p>Enter the passcode. Nothing here is sent on Instagram.</p>
+  <input id="pc" type="password" placeholder="Passcode" autocomplete="current-password">
+  <button class="btn" id="pcBtn">Unlock</button>
+  <p id="pcErr" style="color:#c0392b" hidden>Wrong passcode.</p>
+</div>
+
+<div id="app" class="app" hidden>
+  <header>
+    <b>JV Setter test</b>
+    <input id="first" placeholder="Lead's first name" value="Sarah">
+    <button class="btn ghost" id="pendBtn" type="button">Needs training (<span id="pendN">0</span>)</button>
+    <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
+    <button class="btn ghost" id="reset" type="button">Start over</button>
+  </header>
+  <div class="live"><b>Chat type:</b>
+    <div class="seg" id="modeSeg"><button type="button" data-v="inbound" class="on">Inbound (they DM us)</button><button type="button" data-v="outbound">Outbound (we DM first)</button></div>
+  </div>
+  <div class="live" id="whyRow" hidden><b>Why we're messaging:</b>
+    <select id="why" style="font:inherit;font-size:13px;padding:6px 8px;border:1px solid #d5d5da;border-radius:8px;flex:1">
+      <option value="follow">They just followed</option><option value="like">They liked a post</option><option value="support">They engage a lot</option><option value="nochat">Follows, never chatted</option>
+    </select>
+    <button class="btn" id="openBtn" type="button" style="padding:7px 12px;font-size:13px">Bot sends opener</button>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="chat" id="chat"></div>
+  <form id="f"><input id="txt" placeholder="Message…" autocomplete="off"><button class="btn" id="send">Send</button></form>
+</div>
+
+<div class="sheet" id="teachSheet" hidden><div class="card">
+  <h2>Teach the bot</h2>
+  <p class="sub">Your exact words. Next time a lead says something like this, the setter answers with them. Its rules still apply: no advice in DMs, no prices.</p>
+  <label for="tWhen">When a lead says something like…</label>
+  <textarea id="tWhen" rows="2"></textarea>
+  <label for="tReply">Reply with… (a blank line = a separate message)</label>
+  <textarea id="tReply" rows="4" placeholder="What you'd send"></textarea>
+  <label>Then…</label>
+  <div class="seg" id="tThen"><button type="button" data-v="continue" class="on">Keep going with the script</button><button type="button" data-v="handoff">Hand off to me</button></div>
+  <p id="tErr" style="color:#c0392b;font-size:13px" hidden></p>
+  <div class="row"><button class="btn ghost" id="tCancel" type="button">Cancel</button><button class="btn" id="tSave" type="button">Save</button></div>
+</div></div>
+
+<div class="sheet" id="pendSheet" hidden><div class="card">
+  <h2>Needs training</h2>
+  <p class="sub">Questions the bot stopped on because it didn't know the answer. Teach it once and it knows from then on.</p>
+  <div id="pendList"></div>
+  <div class="row"><button class="btn ghost" id="pClose" type="button">Close</button></div>
+</div></div>
+
+
+
+<div class="sheet" id="knowsSheet" hidden><div class="card">
+  <h2>What it knows</h2>
+  <p class="sub">Answers you've taught it, on top of the script.</p>
+  <div id="knowsList"></div>
+  <div class="row"><button class="btn ghost" id="kClose" type="button">Close</button></div>
+</div></div>
+
+<script>
+const W='https://jv-setter.julianhierro.workers.dev';
+const LS='jv-setter-key';
+const $=s=>document.querySelector(s);
+let KEY='', history=[], busy=false, stopped=false;
+
+function el(cls, text){ const d=document.createElement('div'); d.className=cls; d.textContent=text; return d; }
+function scroll(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
+function add(from, text){
+  const c=$('#chat'), last=history[history.length-1];
+  if(!last || last.from!==from) c.appendChild(el('who '+(from==='lead'?'r':'l'), from==='lead'?'Lead (you)':'Setter (as Julian)'));
+  const m=el('msg '+from,'');
+  // Make web addresses tappable, like Instagram does.
+  text.split(/(https?:\/\/[^\s]+)/g).forEach(part=>{
+    if(/^https?:\/\//.test(part)){ const a=document.createElement('a'); a.href=part; a.textContent=part; a.target='_blank'; a.rel='noopener'; a.style.color='inherit'; a.style.textDecoration='underline'; m.appendChild(a); }
+    else if(part) m.appendChild(document.createTextNode(part));
+  });
+  c.appendChild(m); history.push({from, text}); scroll();
+}
+
+async function call(body){
+  const r=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json','X-CC-Key':KEY},body:JSON.stringify(body)});
+  if(r.status===401) throw new Error('unauthorized');
+  return r.json();
+}
+
+let pausedPending=null; // the needs-training question this chat is waiting on
+async function botTurn(){
+  const lastLead=[...history].reverse().find(h=>h.from==='lead'); const t=lastLead?lastLead.text:'';
+  busy=true; $('#send').disabled=true;
+  const typing=el('typing','Setter is typing…'); $('#chat').appendChild(typing); scroll();
+  try{
+    const res=await call({action:'sim', first:$('#first').value.trim(), history, mode, trigger:$('#why').value});
+    typing.remove();
+    if(res.error){ $('#chat').appendChild(el('err','Error: '+res.error)); }
+    else{
+      for(const m of (res.messages||[])){ await new Promise(r=>setTimeout(r,450)); add('bot', m); }
+      if((res.messages||[]).length && !res.handoff){ const b=el('teach','Wrong answer? Teach'); b.onclick=()=>openTeach(t); $('#chat').appendChild(b); }
+      if(res.handoff && res.handoff_type==='training'){
+        stopped=true; pausedPending=res.pendingId||null;
+        const h=document.createElement('div'); h.className='handoff'; h.style.cssText='border-color:#9cc7f5;background:#eef6fe';
+        h.innerHTML='<b>The bot doesn\'t know this one yet. Chat paused.</b>'; h.appendChild(document.createTextNode(res.reason||''));
+        h.appendChild(el('','')); h.lastChild.style.cssText='margin-top:6px;color:#3a6a9c';
+        h.lastChild.textContent='It sent the lead nothing and is waiting for you. Teach it, and it picks the chat back up with your answer.';
+        const tb=el('teach','Teach it now'); tb.onclick=()=>openTeach(t,null,pausedPending); h.appendChild(tb);
+        $('#chat').appendChild(h); refreshPendingCount();
+      } else if(res.handoff){
+        stopped=true;
+        const h=document.createElement('div'); h.className='handoff';
+        h.innerHTML='<b>Handed off to Julian</b>'; h.appendChild(document.createTextNode(res.reason||''));
+        h.appendChild(el('','')); h.lastChild.style.cssText='margin-top:6px;color:#8a6d1f';
+        h.lastChild.textContent='This is one the script always gives to you. Live, you would get a ping and the setter would stay out of this chat.';
+        $('#chat').appendChild(h);
+      }
+    }
+  }catch(err){ typing.remove(); $('#chat').appendChild(el('err', err.message==='unauthorized'?'Passcode no longer valid, reload the page.':'Network error: '+err.message)); }
+  busy=false; $('#send').disabled=false; scroll(); $('#txt').focus();
+}
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const t=$('#txt').value.trim(); if(!t||busy) return;
+  $('#txt').value=''; add('lead', t);
+  if(stopped) return;
+  botTurn();
+};
+$('#reset').onclick=()=>{ history=[]; stopped=false; pausedPending=null; $('#chat').innerHTML=''; $('#txt').focus(); };
+let mode='inbound';
+function paintMode(){
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));
+  $('#whyRow').hidden = mode!=='outbound';
+  $('#note').innerHTML = mode==='inbound'
+    ? "You're the lead. Start like a real lead would, e.g. <b>Vegan boss</b> or \"I need help losing weight\". Setter got it wrong or stopped? Hit <b>Teach</b> and give it your answer. Nothing is sent on Instagram."
+    : "Pick why we're messaging them, press <b>Bot sends opener</b>, then reply as the lead. Setter got it wrong or stopped? Hit <b>Teach</b>. Nothing is sent on Instagram.";
+}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{ mode=b.dataset.v; paintMode(); $('#reset').click(); });
+$('#openBtn').onclick=()=>{ if(busy) return; $('#reset').click(); botTurn(); };
+paintMode();
+
+let editing=null, thenVal='continue', teachPending=null;
+function setThen(v){ thenVal=v; document.querySelectorAll('#tThen button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
+document.querySelectorAll('#tThen button').forEach(b=>b.onclick=()=>setThen(b.dataset.v));
+function openTeach(when, item, pendingId){
+  editing=item||null; teachPending=pendingId||null;
+  $('#tWhen').value=item? item.when : (when||'');
+  $('#tReply').value=item? item.reply.join('\n\n') : '';
+  setThen(item? item.then : 'continue');
+  $('#tErr').hidden=true; $('#teachSheet').hidden=false; $('#tReply').focus();
+}
+$('#tCancel').onclick=()=>{ $('#teachSheet').hidden=true; };
+$('#tSave').onclick=async()=>{
+  const reply=$('#tReply').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const when=$('#tWhen').value.trim();
+  if(!when||!reply.length){ $('#tErr').textContent='Fill in both boxes.'; $('#tErr').hidden=false; return; }
+  $('#tSave').disabled=true;
+  try{
+    const r=await call({action:'taught_save', item:{id:editing&&editing.id, when, reply, then:thenVal}, pendingId:teachPending});
+    if(r.error) throw new Error(r.error);
+    $('#teachSheet').hidden=true; renderKnows(r.items); refreshPendingCount();
+    const resume = teachPending && teachPending===pausedPending;
+    const n=el('handoff',''); n.style.cssText='border-color:#b7dfb9;background:#eefaef';
+    n.textContent= resume ? 'Saved. Picking the chat back up…' : 'Saved. Press "Start over" and try it, or keep chatting.';
+    $('#chat').appendChild(n); scroll();
+    if(resume){ stopped=false; pausedPending=null; botTurn(); }
+  }catch(e){ $('#tErr').textContent='Could not save: '+e.message; $('#tErr').hidden=false; }
+  $('#tSave').disabled=false;
+};
+function renderKnows(items){
+  const L=$('#knowsList'); L.innerHTML='';
+  if(!items.length){ L.appendChild(el('empty','Nothing yet. Use Teach in the chat to add answers.')); return; }
+  items.forEach(it=>{
+    const d=el('known',''); d.appendChild(el('q','When a lead says: “'+it.when+'”'));
+    it.reply.forEach(r=>d.appendChild(el('a','→ '+r)));
+    d.appendChild(el('t', it.then==='handoff'?'Then hands off to you':'Then keeps going with the script'));
+    const a=el('acts','');
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Edit'; a.lastChild.onclick=()=>{ $('#knowsSheet').hidden=true; openTeach('',it); };
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Delete'; a.lastChild.className='del';
+    a.lastChild.onclick=async()=>{ if(!confirm('Delete this answer?')) return; const r=await call({action:'taught_delete',id:it.id}); renderKnows(r.items||[]); };
+    d.appendChild(a); L.appendChild(d);
+  });
+}
+$('#knowsBtn').onclick=async()=>{ $('#knowsSheet').hidden=false; $('#knowsList').innerHTML='<div class="empty">Loading…</div>'; try{ renderKnows((await call({action:'taught_list'})).items||[]); }catch(e){ $('#knowsList').textContent='Could not load.'; } };
+$('#kClose').onclick=()=>{ $('#knowsSheet').hidden=true; };
+
+
+async function refreshPendingCount(){ try{ const r=await call({action:'pending_list'}); $('#pendN').textContent=(r.items||[]).length; return r.items||[]; }catch(e){ return []; } }
+function renderPending(items){
+  const L=$('#pendList'); L.innerHTML='';
+  if(!items.length){ L.appendChild(el('empty','Nothing waiting. Nice.')); return; }
+  items.slice().reverse().forEach(it=>{
+    const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.first?' · '+it.first:'')));
+    d.appendChild(el('a','“'+it.when+'”')); if(it.reason) d.appendChild(el('t', it.reason));
+    const a=el('acts','');
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Teach'; a.lastChild.onclick=()=>{ $('#pendSheet').hidden=true; openTeach(it.when,null,it.id); };
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Dismiss'; a.lastChild.className='del';
+    a.lastChild.onclick=async()=>{ const r=await call({action:'pending_dismiss',id:it.id}); renderPending(r.items||[]); $('#pendN').textContent=(r.items||[]).length; };
+    d.appendChild(a); L.appendChild(d);
+  });
+}
+$('#pendBtn').onclick=async()=>{ $('#pendSheet').hidden=false; $('#pendList').innerHTML='<div class="empty">Loading…</div>'; renderPending(await refreshPendingCount()); };
+$('#pClose').onclick=()=>{ $('#pendSheet').hidden=true; };
+
+async function unlock(pc){
+  KEY=pc;
+  const r=await call({action:'script_get'});
+  if(!r.script) throw new Error('no script');
+  try{ localStorage.setItem(LS,pc); }catch(e){}
+  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  const items=await refreshPendingCount();
+  // Opened from a Telegram "Teach it" link: jump straight to that question.
+  const tid=new URLSearchParams(location.search).get('teach');
+  if(tid){
+    window.history.replaceState(null,'',location.pathname);
+    const it=items.find(x=>x.id===tid);
+    if(it) openTeach(it.when,null,it.id);
+    else { $('#pendSheet').hidden=false; renderPending(items); }
+  }
+}
+$('#pcBtn').onclick=()=>unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; });
+$('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
+(function(){ let k=''; try{ k=localStorage.getItem(LS)||''; }catch(e){} if(k) unlock(k).catch(()=>{}); })();
+</script>
+</body>
+</html>
