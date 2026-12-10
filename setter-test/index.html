@@ -59,7 +59,7 @@
 </style>
 </head>
 <body>
-<div id="gate" class="gate">
+<div id="gate" class="gate" hidden>
   <h1>Jacked Vegans AI Setter — test chat</h1>
   <p>Enter the passcode. Nothing here is sent on Instagram.</p>
   <input id="pc" type="password" placeholder="Passcode" autocomplete="current-password">
@@ -151,7 +151,15 @@ function add(from, text){
 
 async function call(body){
   const r=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json','X-CC-Key':KEY},body:JSON.stringify(body)});
-  if(r.status===401) throw new Error('unauthorized');
+  if(r.status===401){
+    // Editing, teaching and the live switch need the passcode; chatting doesn't.
+    const pc=prompt('Passcode needed for this:');
+    if(!pc) throw new Error('unauthorized');
+    KEY=pc.trim(); try{ localStorage.setItem(LS,KEY); }catch(e){}
+    const r2=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json','X-CC-Key':KEY},body:JSON.stringify(body)});
+    if(r2.status===401){ KEY=''; try{ localStorage.removeItem(LS); }catch(e){} alert('Wrong passcode.'); throw new Error('unauthorized'); }
+    return r2.json();
+  }
   return r.json();
 }
 
@@ -291,8 +299,8 @@ async function unlock(pc){
   KEY=pc;
   const r=await call({action:'script_get'});
   if(!r.script) throw new Error('no script');
-  try{ localStorage.setItem(LS,pc); }catch(e){}
   $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  if(!KEY) return;
   loadLive();
   const items=await refreshPendingCount();
   // Opened from a Telegram "Teach it" link: jump straight to that question.
@@ -306,7 +314,7 @@ async function unlock(pc){
 }
 $('#pcBtn').onclick=()=>unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; });
 $('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
-(function(){ let k=''; try{ k=localStorage.getItem(LS)||''; }catch(e){} if(k) unlock(k).catch(()=>{}); })();
+(function(){ let k=''; try{ k=localStorage.getItem(LS)||''; }catch(e){} unlock(k).catch(()=>unlock('')).catch(()=>{ $('#gate').hidden=false; }); })();
 </script>
 </body>
 </html>
