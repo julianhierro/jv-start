@@ -66,7 +66,7 @@
     l.rel = "stylesheet"; l.href = "/assets/editor.css?v=4";
     document.head.appendChild(l);
     var s = document.createElement("script");
-    s.src = "/assets/editor.js?v=7";
+    s.src = "/assets/editor.js?v=9";
     document.body.appendChild(s);
     document.querySelectorAll("details").forEach(function (d) { d.open = true; });
     return;

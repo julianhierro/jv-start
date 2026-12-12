@@ -277,6 +277,7 @@
     patches.forEach(function (it) {
       try {
         var el = byEid(it.eid); if (!el) return;
+        if (el.querySelector("iframe")) return;   // live embeds (calendar) are never restored from a snapshot
         if (typeof it.html === "string") el.innerHTML = it.html;
         if (typeof it.style === "string") {
           el.setAttribute("style", it.style);
@@ -314,7 +315,12 @@
     reorders.forEach(function (it) {
       var c = byEid(it.eid); if (!c || !Array.isArray(it.order)) return;
       reorderedContainers[it.eid] = true;
-      it.order.forEach(function (cid) { var ch = byEid(cid); if (ch && ch.parentElement === c) c.appendChild(ch); });
+      // fill the listed children's own slots in the saved order; anything added since (unlisted) stays where it is
+      var kids = it.order.map(byEid).filter(function (ch) { return ch && ch.parentElement === c; });
+      var marks = Array.prototype.filter.call(c.children, function (ch) { return kids.indexOf(ch) > -1; })
+        .map(function (ch) { var m = document.createComment(""); c.insertBefore(m, ch); return m; });
+      kids.forEach(function (ch, i) { c.insertBefore(ch, marks[i]); });
+      marks.forEach(function (m) { m.parentNode.removeChild(m); });
     });
     // 4) removals last
     removals.forEach(function (eid) { removedEids[eid] = true; var el = byEid(eid); if (el && el.parentNode) el.parentNode.removeChild(el); });
@@ -342,6 +348,7 @@
     var arr = [];
     editable().forEach(function (el) {
       if (inIns(el)) return;
+      if (el.querySelector("iframe")) return;   // never snapshot a live embed's runtime state
       arr.push({ eid: el.getAttribute("data-eid"), html: normNbsp(el.innerHTML), style: cleanStyle(el) });
     });
     // Attributes (href, target, data-buy…) are not part of innerHTML when the
@@ -461,8 +468,11 @@
     document.body.appendChild(w);
     setTimeout(function () { (inp || w.querySelector(".jv-dlg-ok")).focus(); if (inp) inp.select(); }, 0);
   }
-  function ask(msg, def, cb) { var r; try { r = window.prompt(msg, def == null ? "" : def); } catch (e) { jvDialog(msg, def, false, cb); return; } cb(r); }
-  function askOk(msg, cb) { var r; try { r = window.confirm(msg); } catch (e) { jvDialog(msg, "", true, cb); return; } cb(r); }
+  // Always the in-page dialog: some browsers (the Claude desktop browser pane) silently return null from
+  // prompt()/confirm() instead of throwing, which made Publish quietly do nothing.
+  function ask(msg, def, cb) { jvDialog(msg, def, false, cb); }
+  function askOk(msg, cb) { jvDialog(msg, "", true, cb); }
+  function jvNote(msg) { jvDialog(msg, "", true, function () {}); }
 
   // ── Status ──────────────────────────────────────────────────────────────
   var statusEl, statusTimer;
@@ -829,8 +839,8 @@
         fetch(UPLOAD, { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ password: pw, filename: f.name, contentType: f.type, dataBase64: fr.result }) })
           .then(function (r) { return r.json(); })
-          .then(function (d) { if (d && d.url) { localStorage.setItem(PW_KEY, pw); cb(d.url); } else { alert("Upload failed: " + ((d && d.error) || "unknown")); cb(null); } })
-          .catch(function () { alert("Upload network error."); cb(null); });
+          .then(function (d) { if (d && d.url) { localStorage.setItem(PW_KEY, pw); cb(d.url); } else { jvNote("Upload failed: " + ((d && d.error) || "unknown")); cb(null); } })
+          .catch(function () { jvNote("Upload network error."); cb(null); });
       };
       fr.readAsDataURL(f);
       }
@@ -855,7 +865,7 @@
   }
   function addBlock(type) {
     if (type === "image") { chooseImage(function (url) { if (url) doInsert(blockHTML("image", url)); }); return; }
-    if (type === "video") { var anchorEl = activeEl; ask("Paste a YouTube or Vimeo link:", "", function (u) { if (!u) return; var e = toEmbed(u); if (!e) { alert("Couldn't read that video link."); return; } doInsert(blockHTML("video", e), anchorEl); }); return; }
+    if (type === "video") { var anchorEl = activeEl; ask("Paste a YouTube or Vimeo link:", "", function (u) { if (!u) return; var e = toEmbed(u); if (!e) { jvNote("Couldn't read that video link."); return; } doInsert(blockHTML("video", e), anchorEl); }); return; }
     // A new FAQ must drop in after the whole FAQ item, not inside one (toggleFaq uses nextElementSibling).
     if (type === "faq") {
       var found = faqList();
@@ -2341,7 +2351,7 @@
       var fr = vid.querySelector("iframe"); if (!fr) return;
       ask("Paste the new YouTube or Vimeo link:", (fr.getAttribute("src") || "").replace("about:blank", ""), function (u) {
       if (!u) return;
-      var emb = toEmbed(u); if (!emb) { alert("Couldn't read that video link."); return; }
+      var emb = toEmbed(u); if (!emb) { jvNote("Couldn't read that video link."); return; }
       pushUndo();
       fr.setAttribute("src", emb); markAttr(fr); scheduleDraft();
       });
