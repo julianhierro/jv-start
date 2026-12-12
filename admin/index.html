@@ -272,7 +272,7 @@ function route() { const m = location.hash.match(/^#p\/(\w+)/); m ? drawProject(
 
 function openEditor(p) {
   const base = p.url.startsWith('/') ? location.origin + p.url : p.url;
-  const src = base + (base.includes('?') ? '&' : '?') + 'edit=1&cc=' + encodeURIComponent(location.origin + '/admin/' + location.hash);
+  const src = base + (base.includes('?') ? '&' : '?') + 'edit=1&fresh=' + Date.now() + '&cc=' + encodeURIComponent(location.origin + '/admin/' + location.hash);
   $('ovTitle').textContent = p.title; $('ovNew').href = src; $('ovFrame').src = src;
   $('ov').hidden = false; document.body.style.overflow = 'hidden';
 }
