@@ -117,7 +117,7 @@ const PROJECTS = [
     pages: [
       { title: 'Apply page (VSL)', url: APPLY, key: 'apply', kind: 'gate', conv: 'booked calls', edit: true },
       { title: 'Booked: thank-you page', url: APPLY + 'thanks/', key: 'apply-thanks', kind: 'asset', edit: true },
-      { title: 'Mock VSL page (test version)', url: APPLY + 'mock/', key: 'apply-mock', kind: 'asset', edit: true, note: 'Not linked anywhere. No pixel.' },
+      { title: 'Version B (A/B test): VSL + YouTube page sections', url: APPLY + 'mock/', key: 'apply-vb', kind: 'gate', conv: 'booked calls', edit: true },
       { title: 'Sales pipeline (GoHighLevel)', url: 'https://app.gohighlevel.com/v2/location/UPPOPTGzWHNSjvwnwlA4/opportunities/list?pipeline_id=0q1mXjx31NXHmPEv5GTx', kind: 'link', note: '2-Call Close Pipeline: where booked calls are worked' },
     ] },
   { id: 'bio', icon: '📱', tag: 'Instagram', title: 'Instagram Bio Page', desc: 'bio.jackedvegans.com, the link in your Instagram bio.',
@@ -178,6 +178,7 @@ async function loadStats() {
   const keys = new Set();
   PROJECTS.forEach(p => p.pages.forEach(pg => pg.key && keys.add(pg.key)));
   allSources().forEach(s => { keys.add('apply-src-' + s.src); keys.add('apply-thanks-src-' + s.src); });
+  ['apply-va', 'apply-vb', 'apply-thanks-va', 'apply-thanks-vb'].forEach(k => keys.add(k));
   const q = rq();
   await Promise.all([...keys].map(async k => {
     try { stats[k] = await (await fetch(STATS + '?p=' + encodeURIComponent(k) + q)).json(); } catch (e) { stats[k] = null; }
@@ -215,6 +216,18 @@ function pageCard(p, i) {
   const abs = p.url.startsWith('/') ? location.origin + p.url : p.url;
   return `<div class="card"><div><h3>${esc(p.title)}</h3><div class="url">${esc(abs.replace(/^https?:\/\//, ''))}</div></div>${body}
     <div class="acts">${p.edit ? `<button class="btn p" data-edit="${i}">Edit &nearr;</button>` : ''}<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">View live</a>${p.extra ? `<a class="btn" href="${esc(p.extra[1])}">${esc(p.extra[0])}</a>` : ''}</div></div>`;
+}
+
+function abHTML() {
+  const V = [['a', 'A: current VSL page', APPLY + '?ab=a'], ['b', 'B: with the YouTube page sections', APPLY + 'mock/']];
+  return `<div class="src" style="margin-bottom:14px"><h3>A/B test: VSL page vs. extra sections</h3>
+    <p class="sub" style="margin:0">Half of visitors see A, half see B, and each person keeps the same version. Tagged links (bio, DMs) split too. Started 12 Dec 2026.</p>
+    <div class="srcg">${V.map(([v, name, url]) => {
+      const s = st('apply-v' + v), t = st('apply-thanks-v' + v), cv = pct(s.optins, s.visitors);
+      return `<div class="sl"><div class="t"><span>${esc(name)}</span><a class="tag" style="margin:0" href="${esc(url)}" target="_blank" rel="noopener">view</a></div>
+        ${cvHTML(cv, 'booked')}<div class="nums"><span><b>${n(s.visitors)}</b> visitors</span><span><b>${n(s.optins)}</b> booked calls</span><span><b>${n(t.visitors)}</b> reached thank-you</span></div></div>`;
+    }).join('')}</div>
+    <p class="url" style="margin:10px 0 0">Give it at least ~20 bookings per side before calling a winner.</p></div>`;
 }
 
 function sourcesHTML() {
@@ -264,7 +277,7 @@ function drawProject(id) {
   const pr = PROJECTS.find(p => p.id === id); if (!pr) return drawHome();
   cur = pr; $('home').hidden = true; $('inproj').hidden = false;
   $('pTitle').textContent = pr.icon + ' ' + pr.title; $('pSub').textContent = pr.desc;
-  $('extra').innerHTML = pr.sources ? sourcesHTML() : '';
+  $('extra').innerHTML = pr.sources ? abHTML() + sourcesHTML() : '';
   $('grid').innerHTML = pr.pages.map(pageCard).join('');
   wireGen();
 }
