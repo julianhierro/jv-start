@@ -7,179 +7,306 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
 <style>
-  [hidden] { display: none !important; }
-  .page { max-width: 900px; padding-top: 30px; }
-  .gate { max-width: 360px; margin: 60px auto; display: grid; gap: 10px; }
-  input, select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; width: 100%; background: #fff; }
-  input:focus, select:focus { outline: 2px solid rgba(42,157,71,.35); border-color: var(--green); }
-  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer; background: var(--green); color: #fff; }
-  .btn:hover { background: var(--green-dark); }
-  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-  .btn.ghost:hover { border-color: var(--green); background: #fff; }
-  .row { display: grid; grid-template-columns: 2.2fr 1.1fr .9fr .9fr 36px; gap: 8px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
-  .row .url { grid-column: 1 / 5; }
-  .row .tz { grid-column: 1 / 3; }
-  .del { background: none; border: 0; font-size: 20px; color: #b33; cursor: pointer; grid-row: 1; grid-column: 5; }
-  .lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-  .bar { display: flex; gap: 10px; align-items: center; margin: 16px 0 30px; flex-wrap: wrap; }
-  #msg { color: var(--muted); font-size: 14px; }
-  #msg.ok { color: var(--green-dark); font-weight: 600; }
-  #msg.err { color: #b33; font-weight: 600; }
-  .preview-h { margin-top: 40px; }
-  .tabs { display: flex; gap: 6px; margin: 4px 0 24px; border-bottom: 1px solid var(--line); }
-  .tabs button { font: inherit; font-weight: 700; background: none; border: 0; padding: 10px 14px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
-  .tabs button.on { color: var(--ink); border-bottom-color: var(--green); }
-  .plist { display: grid; gap: 10px; }
-  .pcard { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  .pcard .t { flex: 1; min-width: 0; }
-  .pcard .t b { display: block; }
-  .pcard .t span { color: var(--muted); font-size: 13px; }
-  .pcard .btn { padding: 8px 16px; font-size: 14px; text-decoration: none; }
-  #ov { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; flex-direction: column; }
-  #ov .fb { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #000; color: #fff; flex-wrap: wrap; }
-  #ov .fb button, #ov .fb a { font: inherit; font-size: 14px; font-weight: 600; background: #222; color: #fff; border: 1px solid #333; border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
-  #ov .fb button.on { background: var(--green); border-color: var(--green); }
-  #ov .fb .ttl { flex: 1; text-align: center; font-weight: 700; min-width: 120px; }
-  #ov .stage { flex: 1; overflow: auto; display: flex; justify-content: center; background: #1a1a1a; }
-  #ov iframe { border: 0; background: #fff; height: 100%; width: 100%; transition: width .2s; }
-  @media (max-width: 640px) { .row { grid-template-columns: 1fr 1fr; } .row .name, .row .url, .row .tz { grid-column: 1 / 3; } .del { grid-column: 2; justify-self: end; grid-row: auto; } }
+:root{--acc:#2a9d47;--acc2:#4cc46a;--bg:#000;--panel:#0b0b0c;--panel2:#141416;--line:#232326;--ink:#f2f2f0;--mute:#8d8d92}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);z-index:20}
+.brand{font-weight:800;letter-spacing:.02em}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}
+.brand span{color:var(--mute);font-weight:600}
+.top .r{color:var(--mute);font-size:13px;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:26px 22px 80px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.rng{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.rng button{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--mute);padding:6px 12px;border-radius:7px;cursor:pointer}
+.rng button.on{background:var(--acc);color:#fff}
+.crumb{font-weight:700;color:var(--acc2);text-decoration:none;cursor:pointer;background:none;border:0;font:inherit;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.click{cursor:pointer;transition:border-color .15s,transform .15s}
+.card.click:hover{border-color:var(--acc);transform:translateY(-2px)}
+.card .hd{display:flex;gap:12px;align-items:flex-start}
+.card .ic{font-size:26px;line-height:1;width:44px;height:44px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;flex:none}
+.card h3{margin:0;font-size:17px}
+.card .d{color:var(--mute);font-size:13.5px;margin:2px 0 0}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2);background:rgba(42,157,71,.12);border:1px solid rgba(42,157,71,.35);border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.cv{display:flex;align-items:baseline;gap:8px}
+.cv b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.cv b.good{color:var(--acc2)}
+.cv span{color:var(--mute);font-size:13px}
+.nums{display:flex;gap:16px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.nums b{color:var(--ink);font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{font:inherit;font-size:13.5px;font-weight:700;border-radius:9px;padding:8px 14px;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.url{font-size:12.5px;color:var(--mute);word-break:break-all}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.src h3{margin:0 0 4px;font-size:17px}
+.srcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.sl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sl .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.sl .lk{display:flex;gap:6px;margin:10px 0}
+.sl input{flex:1;min-width:0;font:inherit;font-size:12.5px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.gen label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}
+.gen input{font:inherit;font-size:14px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.gate{max-width:340px;margin:12vh auto;display:grid;gap:10px;text-align:center}
+.gate input{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.gate .err{color:#ff6b6b;font-size:13px;min-height:18px}
+#ov{position:fixed;inset:0;z-index:99;background:#111;display:flex;flex-direction:column}
+#ov .fb{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#000;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#ov .fb button.on{background:var(--acc);border-color:var(--acc)}
+#ov .ttl{flex:1;text-align:center;font-weight:700;min-width:120px}
+#ov .stage{flex:1;overflow:auto;display:flex;justify-content:center;background:#1a1a1a}
+#ov iframe{border:0;background:#fff;height:100%;width:100%}
+@media (max-width:600px){main{padding:18px 14px 60px}.grid,.srcg{grid-template-columns:1fr}.top{padding:12px 14px}}
 </style>
 </head>
 <body>
-<header class="cover"><a href="/"><img src="/assets/cover.png" alt="Jacked Vegans"></a></header>
-<main class="page">
-  <div id="gate" class="gate">
-    <h2 style="margin:0">Jacked Vegans Admin</h2>
-    <input id="pw" type="password" placeholder="Passcode" autocomplete="current-password">
-    <button class="btn" id="enter">Enter</button>
-    <div id="gmsg" class="lbl"></div>
-  </div>
+<header class="top"><div class="brand"><i></i>JACKED VEGANS <span>/ ADMIN</span></div><div class="r">Control Center</div></header>
 
-  <div id="app" hidden>
-    <h1>Jacked Vegans Admin</h1>
-    <nav class="tabs"><button data-tab="pages" class="on">Pages</button><button data-tab="calls">Call times</button></nav>
-    <section id="tab-pages">
-      <p style="color:var(--muted)">Click <strong>Edit</strong> to change a page right on the page, then hit <strong>Publish</strong> in the editor.</p>
-      <div class="plist" id="plist"></div>
-    </section>
-    <section id="tab-calls" hidden>
-    <a class="back" href="/call-schedule/">&larr; View Call Schedule page</a>
-    <h2>Call times</h2>
-    <p style="color:var(--muted)">Set each call in its own time zone. Clients see it converted to theirs automatically. Click <strong>Save</strong> to publish.</p>
-    <div id="rows"></div>
-    <div class="bar">
-      <button class="btn ghost" id="add">+ Add call</button>
-      <button class="btn" id="save">Save</button>
-      <span id="msg"></span>
-    </div>
-    <h3 class="preview-h">Live preview (your time zone)</h3>
-    <div class="schedule" id="schedule"></div>
-    <p class="tz-note" id="tz-note"></p>
-    </section>
+<div id="gate" class="gate">
+  <h2 style="margin:0">Jacked Vegans Admin</h2>
+  <input id="pw" type="password" placeholder="Passcode" autocomplete="current-password">
+  <button class="btn p" id="enter">Enter</button>
+  <div class="err" id="gerr"></div>
+</div>
+
+<main id="app" hidden>
+  <div id="home">
+    <h1>Everything in one place</h1>
+    <p class="sub">Your funnels, client pages and lead magnets. Click a folder to open it.</p>
   </div>
+  <div id="inproj" hidden>
+    <button class="crumb" id="backAll">&larr; All projects</button>
+    <h1 id="pTitle" style="margin-top:8px"></h1>
+    <p class="sub" id="pSub"></p>
+  </div>
+  <div class="bar">
+    <div class="rng" id="rng"><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="0">All time</button></div>
+  </div>
+  <div id="extra"></div>
+  <div class="grid" id="grid"></div>
 </main>
+
 <div id="ov" hidden>
   <div class="fb">
-    <button id="ovBack">&larr; Back</button>
-    <button data-w="100%" class="on">💻 Desktop</button><button data-w="834px">📲 Tablet</button><button data-w="390px">📱 Mobile</button>
+    <button class="btn" id="ovBack">&larr; Back</button>
+    <button class="btn on" data-w="100%">💻 Desktop</button><button class="btn" data-w="834px">📲 Tablet</button><button class="btn" data-w="390px">📱 Mobile</button>
     <span class="ttl" id="ovTitle"></span>
-    <a id="ovNew" target="_blank" rel="noopener">Open in new tab</a>
+    <a class="btn" id="ovNew" target="_blank" rel="noopener">Open in new tab</a>
   </div>
   <div class="stage"><iframe id="ovFrame" title="Page editor"></iframe></div>
 </div>
-<script src="/assets/schedule.js"></script>
+
 <script>
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const ZONES = ['America/Cancun','America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Mexico_City','Europe/London','Europe/Madrid','UTC'];
-const ZONE_NAMES = {'America/Cancun':'Cancun','America/New_York':'Eastern','America/Chicago':'Central','America/Denver':'Mountain','America/Phoenix':'Arizona','America/Los_Angeles':'Pacific','America/Mexico_City':'Mexico City','Europe/London':'London','Europe/Madrid':'Madrid','UTC':'UTC'};
-const zoneLabel = z => (ZONE_NAMES[z] || z) + ' (' + JVCalls.tzAbbr(new Date(), z) + ')';
-const DEFAULT_URL = 'https://us02web.zoom.us/j/3865460767';
-let pass = sessionStorage.getItem('jvcalls') || '';
+/* kind: gate = has its own conversion (opt-in / booking / click); asset = sits behind one; link = no stats.
+   edit: true when the page carries the JV inline editor (opens ?edit=1). */
+const APPLY = 'https://apply.jackedvegans.com/';
+const PROJECTS = [
+  { id: 'vsl', icon: '🎥', tag: 'Sales funnel', title: 'VSL Funnel (1:1 Coaching)', desc: 'Video + testimonials + book a free call. Used in the Instagram bio and the DM campaign.',
+    sources: true,
+    pages: [
+      { title: 'Apply page (VSL)', url: APPLY, key: 'apply', kind: 'gate', conv: 'booked calls', edit: true },
+      { title: 'Booked: thank-you page', url: APPLY + 'thanks/', key: 'apply-thanks', kind: 'asset', edit: true },
+    ] },
+  { id: 'bio', icon: '📱', tag: 'Instagram', title: 'Instagram Bio Page', desc: 'bio.jackedvegans.com, the link in your Instagram bio.',
+    pages: [
+      { title: 'Bio page', url: 'https://bio.jackedvegans.com/', key: 'links', kind: 'gate', conv: 'button clicks', edit: true },
+    ] },
+  { id: 'challenge', icon: '🔥', tag: 'Sales funnel', title: '7-Day Challenge', desc: 'challenge.jackedvegans.com. Stats count ad visitors only.',
+    pages: [
+      { title: 'Challenge sales page', url: 'https://challenge.jackedvegans.com/', key: 'jv7-sales', kind: 'gate', conv: 'opt-ins' },
+    ] },
+  { id: 'consult', icon: '📞', tag: 'Sales funnel', title: 'Free Consultation', desc: 'consult.jackedvegans.com, the email-campaign booking page.',
+    pages: [
+      { title: 'Free consultation page', url: 'https://consult.jackedvegans.com/', key: 'free-consult', kind: 'gate', conv: 'booked calls' },
+      { title: 'Booking stats', url: 'https://consult.jackedvegans.com/stats/', kind: 'link' },
+    ] },
+  { id: 'clients', icon: '✅', tag: 'Clients', title: 'Client Checklist & Onboarding', desc: 'start.jackedvegans.com, the questionnaire, progress pictures and call times.',
+    pages: [
+      { title: 'Welcome (checklist home)', url: '/', kind: 'link', edit: true },
+      { title: 'Start Here (checklist)', url: '/start-here/', kind: 'link', edit: true },
+      { title: 'How To Track Your Progress', url: '/track-your-progress/', kind: 'link', edit: true },
+      { title: 'Recovery', url: '/recovery/', kind: 'link', edit: true },
+      { title: 'Call Schedule', url: '/call-schedule/', kind: 'link', edit: true, extra: ['Edit call times', '/admin/calls/'] },
+      { title: 'Call Recordings', url: '/call-recordings/', kind: 'link', edit: true },
+      { title: 'Client questionnaire', url: 'https://intake.jackedvegans.com/', kind: 'link', note: 'Approved questions, not inline-editable' },
+      { title: 'Questionnaire thank-you', url: 'https://intake.jackedvegans.com/thanks/', kind: 'link' },
+      { title: 'Progress pictures upload', url: 'https://pictures.jackedvegans.com/', kind: 'link' },
+    ] },
+  { id: 'magnets', icon: '🧲', tag: 'Lead magnets', title: 'Lead Magnets', desc: 'Free opt-ins that grow the email list.',
+    pages: [
+      { title: '44-Day Email Course', url: 'https://444.jackedvegans.com/', key: '44days', kind: 'gate', conv: 'opt-ins', edit: true },
+      { title: 'Protein Calculator', url: 'https://protein-calculator-lead-magnet.vercel.app/', key: 'protein-calculator', kind: 'gate', conv: 'opt-ins', edit: true },
+      { title: 'Testimonials page', url: 'https://jv-testimonials.vercel.app/', key: 'testimonials', kind: 'asset', edit: true },
+    ] },
+  { id: 'site', icon: '🌐', tag: 'Website', title: 'Website', desc: 'jackedvegans.com',
+    pages: [ { title: 'jackedvegans.com', url: 'https://www.jackedvegans.com/', kind: 'link' } ] },
+];
+/* Bio vs DM: one page, two tagged links. Each visit/booking is also logged under apply-src-<utm_medium>. */
+const BASE_SOURCES = [
+  { name: 'Instagram bio', src: 'bio', link: APPLY + '?utm_source=instagram&utm_medium=bio' },
+  { name: 'Instagram DMs (automation)', src: 'dm', link: APPLY + '?utm_source=instagram&utm_medium=dm&utm_campaign=ig-dm-automation' },
+];
+/* links made with the generator, kept in this browser */
+const LS = 'jv-admin-links';
+const myLinks = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
+const allSources = () => BASE_SOURCES.concat(myLinks().filter(x => !BASE_SOURCES.some(b => b.src === x.src)));
+const slug = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATS = 'https://jv-dashboard-chi.vercel.app/api/pagestats';
+let days = 7, stats = {}, cur = null;
+const ymd = d => d.toISOString().slice(0, 10);
+const rq = () => { if (!days) return ''; const to = new Date(), f = new Date(to - days * 864e5); return '&from=' + ymd(f) + '&to=' + ymd(new Date(to.getTime() + 864e5)); };
+const n = x => (x || 0).toLocaleString();
+const pct = (o, v) => v ? Math.round(o / v * 1000) / 10 : null;
 
-function rowHTML(c) {
-  const tz = c.tz || 'America/Cancun';
-  const zones = ZONES.includes(tz) ? ZONES : [tz, ...ZONES];
-  return `<div class="row">
-    <label class="name"><span class="lbl">Call name</span><input data-k="name" value="${esc(c.name)}"></label>
-    <label><span class="lbl">Day</span><select data-k="weekday">${DAYS.map((d,i)=>`<option value="${i}"${i==c.weekday?' selected':''}>${d}</option>`).join('')}</select></label>
-    <label><span class="lbl">Start</span><input type="time" data-k="start_time" value="${esc((c.start_time||'10:00').slice(0,5))}"></label>
-    <label><span class="lbl">End</span><input type="time" data-k="end_time" value="${esc((c.end_time||'11:00').slice(0,5))}"></label>
-    <button class="del" title="Remove call">&times;</button>
-    <label class="tz"><span class="lbl">Time zone</span><select data-k="tz">${zones.map(z=>`<option value="${z}"${z==tz?' selected':''}>${zoneLabel(z)}</option>`).join('')}</select></label>
-    <label class="url" style="grid-column:3/5"><span class="lbl">Join link</span><input data-k="join_url" value="${esc(c.join_url || DEFAULT_URL)}"></label>
-  </div>`;
+async function loadStats() {
+  const keys = new Set();
+  PROJECTS.forEach(p => p.pages.forEach(pg => pg.key && keys.add(pg.key)));
+  allSources().forEach(s => { keys.add('apply-src-' + s.src); keys.add('apply-thanks-src-' + s.src); });
+  const q = rq();
+  await Promise.all([...keys].map(async k => {
+    try { stats[k] = await (await fetch(STATS + '?p=' + encodeURIComponent(k) + q)).json(); } catch (e) { stats[k] = null; }
+  }));
 }
-function collect() {
-  return [...document.querySelectorAll('.row')].map(r => {
-    const o = {}; r.querySelectorAll('[data-k]').forEach(i => o[i.dataset.k] = i.value.trim()); o.weekday = +o.weekday; return o;
-  });
-}
-function draw(calls) {
-  $('rows').innerHTML = calls.map(rowHTML).join('');
-  $('rows').querySelectorAll('.del').forEach(b => b.onclick = () => { b.closest('.row').remove(); dirty(); });
-  $('rows').querySelectorAll('input,select').forEach(i => i.oninput = dirty);
-}
-function dirty() { $('msg').className = ''; $('msg').textContent = 'Unsaved changes'; }
-function preview() { JVCalls.render($('schedule'), $('tz-note')); }
+const st = k => stats[k] || { views: 0, visitors: 0, optins: 0 };
 
-async function enter() {
-  pass = pass || $('pw').value;
-  // verify passcode with a no-op read-then-save of current data
-  try {
-    const calls = await JVCalls.load();
-    await JVCalls.save(pass, calls.map(({name,weekday,start_time,end_time,tz,join_url}) => ({name,weekday,start_time,end_time,tz,join_url})));
-    sessionStorage.setItem('jvcalls', pass);
-    $('gate').hidden = true; $('app').hidden = false;
-    draw(calls); preview();
-  } catch (e) {
-    sessionStorage.removeItem('jvcalls'); pass = '';
-    $('gmsg').textContent = 'Wrong passcode';
-  }
+function roll(pr) {
+  let v = 0, o = 0, views = 0, any = false;
+  pr.pages.forEach(p => { if (p.kind === 'gate' && p.key) { const s = st(p.key); any = true; v += s.visitors; o += s.optins; views += s.views; } });
+  return any ? { v, o, views, cv: pct(o, v) } : null;
 }
-$('enter').onclick = enter;
-$('pw').onkeydown = e => { if (e.key === 'Enter') enter(); };
-$('add').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHTML({name:'', weekday:1, start_time:'10:00', end_time:'11:00'})); draw(collect()); dirty(); };
-$('save').onclick = async () => {
-  const calls = collect();
-  if (calls.some(c => !c.name || !c.start_time || !c.end_time)) { $('msg').className='err'; $('msg').textContent = 'Every call needs a name, start and end time.'; return; }
-  $('msg').className=''; $('msg').textContent = 'Saving…';
-  try { await JVCalls.save(pass, calls); $('msg').className='ok'; $('msg').textContent = 'Saved. Live on the Call Schedule page.'; preview(); }
-  catch (e) { $('msg').className='err'; $('msg').textContent = 'Save failed: ' + e.message; }
-};
-const PAGES = [
-  ['/', 'Welcome To Jacked Vegans', 'Home'],
-  ['/start-here/', 'Start Here', '/start-here/'],
-  ['/track-your-progress/', 'How To Track Your Progress', '/track-your-progress/'],
-  ['/recovery/', 'Recovery', '/recovery/'],
-  ['/call-schedule/', 'Call Schedule', '/call-schedule/ (times are set in the Call times tab)'],
-  ['/call-recordings/', 'Call Recordings', '/call-recordings/'],
-];
-$('plist').innerHTML = PAGES.map(([u, t, d], i) => `<div class="pcard"><div class="t"><b>${esc(t)}</b><span>${esc(d)}</span></div>
-  <a class="btn ghost" href="${u}" target="_blank" rel="noopener">View</a><button class="btn" data-i="${i}">Edit</button></div>`).join('');
-function openEditor(i) {
-  const [u, t] = PAGES[i];
-  const src = u + '?edit=1&cc=' + encodeURIComponent(location.origin + '/admin/');
-  $('ovTitle').textContent = t; $('ovNew').href = src; $('ovFrame').src = src;
+function cvHTML(cv, label) {
+  return cv == null ? `<div class="cv"><b>—</b><span>${esc(label)}</span></div>` : `<div class="cv"><b class="${cv >= 10 ? 'good' : ''}">${cv}%</b><span>${esc(label)}</span></div>`;
+}
+
+function drawHome() {
+  cur = null; $('home').hidden = false; $('inproj').hidden = true; $('extra').innerHTML = '';
+  $('grid').innerHTML = PROJECTS.map(pr => {
+    const r = roll(pr);
+    return `<div class="card click" data-p="${pr.id}">
+      <div class="hd"><div class="ic">${pr.icon}</div><div><span class="tag">${esc(pr.tag)}</span><h3>${esc(pr.title)}</h3><p class="d">${esc(pr.desc)}</p></div></div>
+      ${r ? cvHTML(r.cv, 'conversion') + `<div class="nums"><span><b>${n(r.v)}</b> visitors</span><span><b>${n(r.o)}</b> conversions</span></div>` : '<div class="nums">No tracked stats</div>'}
+      <div class="acts"><span class="btn p">Open &rarr;</span><span class="btn">${pr.pages.length} page${pr.pages.length > 1 ? 's' : ''}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function pageCard(p, i) {
+  const s = p.key ? st(p.key) : null;
+  let body = '';
+  if (p.kind === 'gate') body = cvHTML(pct(s.optins, s.visitors), p.conv || 'conversion') + `<div class="nums"><span><b>${n(s.visitors)}</b> visitors</span><span><b>${n(s.views)}</b> views</span><span><b>${n(s.optins)}</b> ${esc(p.conv || 'conversions')}</span></div>`;
+  else if (p.kind === 'asset' && s) body = `<div class="cv"><b>—</b><span>Behind an opt-in</span></div><div class="nums"><span><b>${n(s.visitors)}</b> visitors</span><span><b>${n(s.views)}</b> views</span></div>`;
+  else if (p.note) body = `<div class="nums">${esc(p.note)}</div>`;
+  const abs = p.url.startsWith('/') ? location.origin + p.url : p.url;
+  return `<div class="card"><div><h3>${esc(p.title)}</h3><div class="url">${esc(abs.replace(/^https?:\/\//, ''))}</div></div>${body}
+    <div class="acts">${p.edit ? `<button class="btn p" data-edit="${i}">Edit &nearr;</button>` : ''}<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">View live</a>${p.extra ? `<a class="btn" href="${esc(p.extra[1])}">${esc(p.extra[0])}</a>` : ''}</div></div>`;
+}
+
+function sourcesHTML() {
+  const tot = st('apply');
+  return `<div class="src"><h3>Where people come from: Bio vs DMs</h3>
+    <p class="sub" style="margin:0">Same VSL page, two tagged links. Use the DM link in the automated messages. Bookings in GoHighLevel carry utm_medium = bio or dm on the contact's Attribution.</p>
+    <div class="srcg">${allSources().map(x => {
+      const s = st('apply-src-' + x.src), cv = pct(s.optins, s.visitors);
+      return `<div class="sl"><div class="t"><span>${esc(x.name)}</span><span class="tag" style="margin:0">utm_medium=${esc(x.src)}</span></div>
+        <div class="lk"><input readonly value="${esc(x.link)}"><button class="btn" data-copy="${esc(x.link)}">Copy</button></div>
+        ${cvHTML(cv, 'booked')}<div class="nums"><span><b>${n(s.visitors)}</b> visitors</span><span><b>${n(s.views)}</b> views</span><span><b>${n(s.optins)}</b> booked calls</span></div>
+        ${BASE_SOURCES.some(b => b.src === x.src) ? '' : `<button class="btn" data-del="${esc(x.src)}" style="margin-top:10px">Remove</button>`}</div>`;
+    }).join('')}</div>
+    <div class="sl" style="margin-top:14px"><div class="t">New tracked link</div>
+      <p class="url" style="margin:6px 0 10px">Post the same funnel anywhere. Each placement gets its own stats here and its own tag in GoHighLevel.</p>
+      <div class="gen">
+        <label>Where it goes (platform)<input id="gSrc" placeholder="instagram, youtube, email, facebook…"></label>
+        <label>Placement (what you'll see in stats)<input id="gMed" placeholder="story, dm-reels, newsletter, yt-description…"></label>
+        <label>Campaign (optional)<input id="gCamp" placeholder="dec-promo"></label>
+        <label>Name for this link<input id="gName" placeholder="Instagram stories"></label>
+      </div>
+      <div class="lk"><input readonly id="gOut" placeholder="Fill in platform and placement"><button class="btn" id="gCopy">Copy</button><button class="btn p" id="gSave">Save link</button></div>
+    </div>
+    <p class="url" style="margin:12px 0 0">Source tracking started ${'12 Dec 2026'}. All traffic to the page: ${n(tot.visitors)} visitors, ${n(tot.optins)} booked.</p></div>`;
+}
+
+function genLink() {
+  const src = slug($('gSrc').value), med = slug($('gMed').value), camp = slug($('gCamp').value);
+  if (!src || !med) return '';
+  return APPLY + '?utm_source=' + src + '&utm_medium=' + med + (camp ? '&utm_campaign=' + camp : '');
+}
+function wireGen() {
+  if (!$('gSrc')) return;
+  ['gSrc', 'gMed', 'gCamp'].forEach(id => $(id).oninput = () => { $('gOut').value = genLink(); });
+  $('gCopy').onclick = () => { const v = genLink(); if (v) navigator.clipboard.writeText(v).then(() => { $('gCopy').textContent = 'Copied'; setTimeout(() => $('gCopy').textContent = 'Copy', 1500); }); };
+  $('gSave').onclick = async () => {
+    const link = genLink(), med = slug($('gMed').value);
+    if (!link) { $('gOut').placeholder = 'Platform and placement are both needed'; return; }
+    if (allSources().some(x => x.src === med)) { $('gOut').value = 'That placement name is already used: pick another'; return; }
+    const list = myLinks(); list.push({ name: $('gName').value.trim() || med, src: med, link });
+    localStorage.setItem(LS, JSON.stringify(list));
+    await loadStats(); route();
+  };
+}
+
+function drawProject(id) {
+  const pr = PROJECTS.find(p => p.id === id); if (!pr) return drawHome();
+  cur = pr; $('home').hidden = true; $('inproj').hidden = false;
+  $('pTitle').textContent = pr.icon + ' ' + pr.title; $('pSub').textContent = pr.desc;
+  $('extra').innerHTML = pr.sources ? sourcesHTML() : '';
+  $('grid').innerHTML = pr.pages.map(pageCard).join('');
+  wireGen();
+}
+function route() { const m = location.hash.match(/^#p\/(\w+)/); m ? drawProject(m[1]) : drawHome(); }
+
+function openEditor(p) {
+  const base = p.url.startsWith('/') ? location.origin + p.url : p.url;
+  const src = base + (base.includes('?') ? '&' : '?') + 'edit=1&cc=' + encodeURIComponent(location.origin + '/admin/' + location.hash);
+  $('ovTitle').textContent = p.title; $('ovNew').href = src; $('ovFrame').src = src;
   $('ov').hidden = false; document.body.style.overflow = 'hidden';
-  history.pushState({ ov: 1 }, '', '#edit/' + i);
 }
 function closeEditor() { $('ov').hidden = true; $('ovFrame').src = 'about:blank'; document.body.style.overflow = ''; }
-$('plist').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) openEditor(+b.dataset.i); };
-$('ovBack').onclick = () => { if (location.hash.startsWith('#edit/')) history.back(); else closeEditor(); };
-window.addEventListener('popstate', () => { if (!location.hash.startsWith('#edit/')) closeEditor(); });
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-p]'); if (c) { location.hash = 'p/' + c.dataset.p; return; }
+  const ed = e.target.closest('[data-edit]'); if (ed && cur) { openEditor(cur.pages[+ed.dataset.edit]); return; }
+  const dl = e.target.closest('[data-del]');
+  if (dl) { localStorage.setItem(LS, JSON.stringify(myLinks().filter(x => x.src !== dl.dataset.del))); route(); return; }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1500); }); }
+});
+$('backAll').onclick = () => { location.hash = ''; };
+$('ovBack').onclick = closeEditor;
 document.querySelectorAll('#ov [data-w]').forEach(b => b.onclick = () => {
   document.querySelectorAll('#ov [data-w]').forEach(x => x.classList.toggle('on', x === b));
   $('ovFrame').style.width = b.dataset.w;
 });
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('tab-pages').hidden = b.dataset.tab !== 'pages'; $('tab-calls').hidden = b.dataset.tab !== 'calls';
-});
-if (pass) enter();
+$('rng').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#rng button').forEach(x => x.classList.toggle('on', x === b));
+  days = +b.dataset.d; await loadStats(); route();
+};
+window.addEventListener('hashchange', route);
+
+/* passcode: same as call times (Hierro2026); stored for the session so Call times opens straight in */
+const HASH = 'a44c4edd146aab40a723bffc211078e80faa034626caf51a433b1839bfa876a2';
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function enter(pw) {
+  if (await sha(pw) !== HASH) { $('gerr').textContent = 'Wrong passcode'; return; }
+  sessionStorage.setItem('jvcalls', pw); try { localStorage.setItem('jv-admin', pw); } catch (e) {}
+  $('gate').hidden = true; $('app').hidden = false;
+  route(); await loadStats(); route();
+}
+$('enter').onclick = () => enter($('pw').value);
+$('pw').onkeydown = e => { if (e.key === 'Enter') enter($('pw').value); };
+(() => { let pw = sessionStorage.getItem('jvcalls'); try { pw = pw || localStorage.getItem('jv-admin'); } catch (e) {} if (pw) enter(pw); })();
 </script>
 </body>
 </html>
