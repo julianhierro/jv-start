@@ -30,6 +30,9 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .card.click{cursor:pointer;transition:border-color .15s,transform .15s}
 .card.click:hover{border-color:var(--acc);transform:translateY(-2px)}
+.arch{margin-top:26px}.arch>summary{cursor:pointer;color:var(--mut,#999);font-weight:600;margin-bottom:12px}
+.arch .card{opacity:.6}
+.btn.sm{padding:6px 10px;font-size:12.5px}
 .card .hd{display:flex;gap:12px;align-items:flex-start}
 .card .ic{font-size:26px;line-height:1;width:44px;height:44px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;flex:none}
 .card h3{margin:0;font-size:17px}
@@ -83,7 +86,7 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
   <div id="home">
     <h1>Everything in one place</h1>
     <p class="sub">Your funnels, client pages and lead magnets. Click a folder to open it.</p>
-    <div class="quick"><a class="btn p" href="https://app.gohighlevel.com/v2/location/UPPOPTGzWHNSjvwnwlA4/opportunities/list?pipeline_id=0q1mXjx31NXHmPEv5GTx" target="_blank" rel="noopener">📊 Sales pipeline (2-Call Close) &nearr;</a></div>
+    <div class="quick"><a class="btn p" href="https://challenge.jackedvegans.com/dashboard#pipe" target="_blank" rel="noopener">📊 Sales pipeline &nearr;</a></div>
   </div>
   <div id="inproj" hidden>
     <button class="crumb" id="backAll">&larr; All projects</button>
@@ -118,7 +121,7 @@ const PROJECTS = [
       { title: 'Apply page (VSL)', url: APPLY, key: 'apply', kind: 'gate', conv: 'booked calls', edit: true },
       { title: 'Booked: thank-you page', url: APPLY + 'thanks/', key: 'apply-thanks', kind: 'asset', edit: true },
       { title: 'Version B (A/B test): VSL + YouTube page sections', url: APPLY + 'mock/', key: 'apply-vb', kind: 'gate', conv: 'booked calls', edit: true, noroll: true },
-      { title: 'Sales pipeline (GoHighLevel)', url: 'https://app.gohighlevel.com/v2/location/UPPOPTGzWHNSjvwnwlA4/opportunities/list?pipeline_id=0q1mXjx31NXHmPEv5GTx', kind: 'link', note: '2-Call Close Pipeline: where booked calls are worked' },
+      { title: 'Sales pipeline', url: 'https://challenge.jackedvegans.com/dashboard#pipe', kind: 'link', note: 'Every call and its outcome: set call, deposit, close call, client. Includes the Instagram DM ads.' },
     ] },
   { id: 'bio', icon: '📱', tag: 'Instagram', title: 'Instagram Bio Page', desc: 'bio.jackedvegans.com, the link in your Instagram bio.',
     pages: [
@@ -188,23 +191,35 @@ const st = k => stats[k] || { views: 0, visitors: 0, optins: 0 };
 
 function roll(pr) {
   let v = 0, o = 0, views = 0, any = false;
-  pr.pages.forEach(p => { if (p.kind === 'gate' && p.key && !p.noroll) { const s = st(p.key); any = true; v += s.visitors; o += s.optins; views += s.views; } });
+  pr.pages.forEach(p => { if (p.kind === 'gate' && p.key && !p.noroll && !isArch('pg:' + p.url)) { const s = st(p.key); any = true; v += s.visitors; o += s.optins; views += s.views; } });
   return any ? { v, o, views, cv: pct(o, v) } : null;
 }
 function cvHTML(cv, label) {
   return cv == null ? `<div class="cv"><b>—</b><span>${esc(label)}</span></div>` : `<div class="cv"><b class="${cv >= 10 ? 'good' : ''}">${cv}%</b><span>${esc(label)}</span></div>`;
 }
 
+/* archive: hide folders / pages you don't use right now (kept in this browser; Restore brings them back) */
+const ARK = 'jv-admin-archived';
+const arch = () => { try { return JSON.parse(localStorage.getItem(ARK) || '[]'); } catch (e) { return []; } };
+const isArch = k => arch().includes(k);
+function setArch(k, on) { const a = arch().filter(x => x !== k); if (on) a.push(k); localStorage.setItem(ARK, JSON.stringify(a)); route(); }
+const archBtn = (k, on) => `<button class="btn sm" data-arch="${esc(k)}" data-on="${on ? 0 : 1}">${on ? 'Restore' : 'Archive'}</button>`;
+const archBox = (n, html) => n ? `<details class="arch"><summary>Archived (${n})</summary><div class="grid">${html}</div></details>` : '';
+
 function drawHome() {
   cur = null; $('home').hidden = false; $('inproj').hidden = true; $('extra').innerHTML = '';
-  $('grid').innerHTML = PROJECTS.map(pr => {
-    const r = roll(pr);
+  const card = pr => {
+    const r = roll(pr), on = isArch('p:' + pr.id);
     return `<div class="card click" data-p="${pr.id}">
       <div class="hd"><div class="ic">${pr.icon}</div><div><span class="tag">${esc(pr.tag)}</span><h3>${esc(pr.title)}</h3><p class="d">${esc(pr.desc)}</p></div></div>
       ${r ? cvHTML(r.cv, 'conversion') + `<div class="nums"><span><b>${n(r.v)}</b> visitors</span><span><b>${n(r.o)}</b> conversions</span></div>` : '<div class="nums">No tracked stats</div>'}
-      <div class="acts"><span class="btn p">Open &rarr;</span><span class="btn">${pr.pages.length} page${pr.pages.length > 1 ? 's' : ''}</span></div>
+      <div class="acts"><span class="btn p">Open &rarr;</span><span class="btn">${pr.pages.length} page${pr.pages.length > 1 ? 's' : ''}</span>${archBtn('p:' + pr.id, on)}</div>
     </div>`;
-  }).join('');
+  };
+  const live = PROJECTS.filter(pr => !isArch('p:' + pr.id)), old = PROJECTS.filter(pr => isArch('p:' + pr.id));
+  $('grid').innerHTML = live.map(card).join('');
+  $('extra').innerHTML = '';
+  $('grid').insertAdjacentHTML('afterend', '<div id="archHome">' + archBox(old.length, old.map(card).join('')) + '</div>');
 }
 
 function pageCard(p, i) {
@@ -215,7 +230,7 @@ function pageCard(p, i) {
   else if (p.note) body = `<div class="nums">${esc(p.note)}</div>`;
   const abs = p.url.startsWith('/') ? location.origin + p.url : p.url;
   return `<div class="card"><div><h3>${esc(p.title)}</h3><div class="url">${esc(abs.replace(/^https?:\/\//, ''))}</div></div>${body}
-    <div class="acts">${p.edit ? `<button class="btn p" data-edit="${i}">Edit &nearr;</button>` : ''}<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">View live</a>${p.extra ? `<a class="btn" href="${esc(p.extra[1])}">${esc(p.extra[0])}</a>` : ''}</div></div>`;
+    <div class="acts">${p.edit ? `<button class="btn p" data-edit="${i}">Edit &nearr;</button>` : ''}<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">View live</a>${p.extra ? `<a class="btn" href="${esc(p.extra[1])}">${esc(p.extra[0])}</a>` : ''}${archBtn('pg:' + p.url, isArch('pg:' + p.url))}</div></div>`;
 }
 
 function abHTML() {
@@ -278,10 +293,13 @@ function drawProject(id) {
   cur = pr; $('home').hidden = true; $('inproj').hidden = false;
   $('pTitle').textContent = pr.icon + ' ' + pr.title; $('pSub').textContent = pr.desc;
   $('extra').innerHTML = pr.sources ? abHTML() + sourcesHTML() : '';
-  $('grid').innerHTML = pr.pages.map(pageCard).join('');
+  const idx = pr.pages.map((p, i) => [p, i]);
+  $('grid').innerHTML = idx.filter(([p]) => !isArch('pg:' + p.url)).map(([p, i]) => pageCard(p, i)).join('');
+  const old = idx.filter(([p]) => isArch('pg:' + p.url));
+  $('grid').insertAdjacentHTML('afterend', '<div id="archHome">' + archBox(old.length, old.map(([p, i]) => pageCard(p, i)).join('')) + '</div>');
   wireGen();
 }
-function route() { const m = location.hash.match(/^#p\/(\w+)/); m ? drawProject(m[1]) : drawHome(); }
+function route() { const ah = $('archHome'); if (ah) ah.remove(); const m = location.hash.match(/^#p\/(\w+)/); m ? drawProject(m[1]) : drawHome(); }
 
 function openEditor(p) {
   const base = p.url.startsWith('/') ? location.origin + p.url : p.url;
@@ -292,6 +310,7 @@ function openEditor(p) {
 function closeEditor() { $('ov').hidden = true; $('ovFrame').src = 'about:blank'; document.body.style.overflow = ''; }
 
 document.addEventListener('click', e => {
+  const ar = e.target.closest('[data-arch]'); if (ar) { e.stopPropagation(); setArch(ar.dataset.arch, ar.dataset.on === '1'); return; }
   const c = e.target.closest('[data-p]'); if (c) { location.hash = 'p/' + c.dataset.p; return; }
   const ed = e.target.closest('[data-edit]'); if (ed && cur) { openEditor(cur.pages[+ed.dataset.edit]); return; }
   const dl = e.target.closest('[data-del]');
