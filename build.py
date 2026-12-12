@@ -146,14 +146,15 @@ def render_block(bid):
 
 # Weekly calls live in Supabase (jv_calls table) and are managed at /admin/.
 SCHEDULE_HTML = """
-<div class="schedule" id="schedule"></div>
-<p class="tz-note" id="tz-note"></p>
+<div class="schedule" id="schedule" data-noedit></div>
+<p class="tz-note" id="tz-note" data-noedit></p>
 <script src="/assets/schedule.js"></script>
 <script>JVCalls.render(document.getElementById('schedule'), document.getElementById('tz-note'));</script>
 """
 
 
-def shell(title, body, *, home=False, icon=""):
+def shell(title, body, *, home=False, icon="", site="jv-start-home"):
+    cfg = '{ site:"%s", page:1, pwKey:"jv", api:"https://jv-dashboard-chi.vercel.app/api/content" }' % site
     crumb = "" if home else '<a class="back" href="/">&larr; Welcome To Jacked Vegans</a>'
     return f"""<!doctype html>
 <html lang="en">
@@ -167,6 +168,9 @@ def shell(title, body, *, home=False, icon=""):
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <meta name="robots" content="noindex">
+<script>window.JV_EDITOR_EARLY={cfg};</script>
+<style>html.jv-hold body,html.jv-pending body{{visibility:hidden}}</style>
+<script src="/assets/jv-edit-head.js"></script>
 </head>
 <body>
 <header class="cover"><a href="/"><img src="/assets/cover.png" alt="Jacked Vegans"></a></header>
@@ -181,6 +185,8 @@ def shell(title, body, *, home=False, icon=""):
 // keep toggles that hold the current #hash open
 if (location.hash) {{ const el = document.querySelector(location.hash); if (el) el.closest('details')?.setAttribute('open',''); }}
 </script>
+<script>window.JV_EDITOR={cfg};</script>
+<script src="/assets/jv-edit.js"></script>
 </body>
 </html>
 """
@@ -204,7 +210,7 @@ def build():
         body = render_list(children(pid))
         os.makedirs(os.path.join(HERE, slug), exist_ok=True)
         with open(os.path.join(HERE, slug, "index.html"), "w") as f:
-            f.write(shell(title_of(pid), body, icon=icon_of(pid)))
+            f.write(shell(title_of(pid), body, icon=icon_of(pid), site="jv-start-" + slug))
     print("built", 1 + len(PAGES), "pages")
 
 

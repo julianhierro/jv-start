@@ -10,6 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <meta name="robots" content="noindex">
+<script>window.JV_EDITOR_EARLY={ site:"jv-start-call-schedule", page:1, pwKey:"jv", api:"https://jv-dashboard-chi.vercel.app/api/content" };</script>
+<style>html.jv-hold body,html.jv-pending body{visibility:hidden}</style>
+<script src="/assets/jv-edit-head.js"></script>
 </head>
 <body>
 <header class="cover"><a href="/"><img src="/assets/cover.png" alt="Jacked Vegans"></a></header>
@@ -19,8 +22,8 @@
 <h1>Call Schedule</h1>
 <p>Link to join all the calls: <a href="https://us02web.zoom.us/j/3865460767" target="_blank" rel="noopener">https://us02web.zoom.us/j/3865460767</a></p>
 
-<div class="schedule" id="schedule"></div>
-<p class="tz-note" id="tz-note"></p>
+<div class="schedule" id="schedule" data-noedit></div>
+<p class="tz-note" id="tz-note" data-noedit></p>
 <script src="/assets/schedule.js"></script>
 <script>JVCalls.render(document.getElementById('schedule'), document.getElementById('tz-note'));</script>
 
@@ -30,5 +33,7 @@
 // keep toggles that hold the current #hash open
 if (location.hash) { const el = document.querySelector(location.hash); if (el) el.closest('details')?.setAttribute('open',''); }
 </script>
+<script>window.JV_EDITOR={ site:"jv-start-call-schedule", page:1, pwKey:"jv", api:"https://jv-dashboard-chi.vercel.app/api/content" };</script>
+<script src="/assets/jv-edit.js"></script>
 </body>
 </html>
