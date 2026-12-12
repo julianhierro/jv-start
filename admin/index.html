@@ -117,7 +117,7 @@ const PROJECTS = [
     pages: [
       { title: 'Apply page (VSL)', url: APPLY, key: 'apply', kind: 'gate', conv: 'booked calls', edit: true },
       { title: 'Booked: thank-you page', url: APPLY + 'thanks/', key: 'apply-thanks', kind: 'asset', edit: true },
-      { title: 'Version B (A/B test): VSL + YouTube page sections', url: APPLY + 'mock/', key: 'apply-vb', kind: 'gate', conv: 'booked calls', edit: true },
+      { title: 'Version B (A/B test): VSL + YouTube page sections', url: APPLY + 'mock/', key: 'apply-vb', kind: 'gate', conv: 'booked calls', edit: true, noroll: true },
       { title: 'Sales pipeline (GoHighLevel)', url: 'https://app.gohighlevel.com/v2/location/UPPOPTGzWHNSjvwnwlA4/opportunities/list?pipeline_id=0q1mXjx31NXHmPEv5GTx', kind: 'link', note: '2-Call Close Pipeline: where booked calls are worked' },
     ] },
   { id: 'bio', icon: '📱', tag: 'Instagram', title: 'Instagram Bio Page', desc: 'bio.jackedvegans.com, the link in your Instagram bio.',
@@ -188,7 +188,7 @@ const st = k => stats[k] || { views: 0, visitors: 0, optins: 0 };
 
 function roll(pr) {
   let v = 0, o = 0, views = 0, any = false;
-  pr.pages.forEach(p => { if (p.kind === 'gate' && p.key) { const s = st(p.key); any = true; v += s.visitors; o += s.optins; views += s.views; } });
+  pr.pages.forEach(p => { if (p.kind === 'gate' && p.key && !p.noroll) { const s = st(p.key); any = true; v += s.visitors; o += s.optins; views += s.views; } });
   return any ? { v, o, views, cv: pct(o, v) } : null;
 }
 function cvHTML(cv, label) {
