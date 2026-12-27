@@ -147,6 +147,7 @@ const PROJECTS = [
       { title: 'Client questionnaire', url: 'https://intake.jackedvegans.com/', kind: 'link', note: 'Approved questions, not inline-editable' },
       { title: 'Questionnaire thank-you', url: 'https://intake.jackedvegans.com/thanks/', kind: 'link' },
       { title: 'Progress pictures upload', url: 'https://pictures.jackedvegans.com/', kind: 'link' },
+      { title: 'Refer a friend ($500)', url: '/refer/', key: 'refer', kind: 'gate', conv: 'links created', edit: true },
     ] },
   { id: 'magnets', icon: '🧲', tag: 'Lead magnets', title: 'Lead Magnets', desc: 'Free opt-ins that grow the email list.',
     pages: [
@@ -161,6 +162,7 @@ const PROJECTS = [
 const BASE_SOURCES = [
   { name: 'Instagram bio', src: 'bio', link: APPLY + '?utm_source=instagram&utm_medium=bio' },
   { name: 'Instagram DMs (automation)', src: 'dm', link: APPLY + '?utm_source=instagram&utm_medium=dm&utm_campaign=ig-dm-automation' },
+  { name: 'Refer a friend (client links)', src: 'referral', link: APPLY + '?utm_source=friend&utm_medium=referral' },
 ];
 /* links made with the generator, kept in this browser */
 const LS = 'jv-admin-links';
