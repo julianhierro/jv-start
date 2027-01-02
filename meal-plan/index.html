@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get my fat loss meal plan (free) · Jacked Vegans</title>
+<meta name="description" content="One full day of Julian Hierro's own food, with the amount, calories and protein of each food. Free by email.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0F3018"><link rel="icon" href="assets/icon.jpg">
+<link rel="preload" as="image" href="assets/julian.webp"><link rel="stylesheet" href="assets/style.css"><script src="assets/pixel.js"></script></head><body class="one">
+<header class="hero"><div class="wrap">
+  <div class="copy">
+    <p class="brand">Jacked Vegans</p>
+    <h1>Get my fat loss meal plan, <span>with <span class="nb">151 g</span> of vegan protein</span></h1>
+    <div class="man"><img src="assets/julian.webp" alt="Julian Hierro" width="781" height="1700"></div>
+    <p class="lead">See one full day of my own food, with the amount, calories and protein of each food. Tell me where to send it and I'll email it to you for free.</p>
+    <form class="card" id="form" novalidate>
+      <p class="err formerr" id="e-form" role="alert"></p>
+      <div class="field"><label for="first">First name</label><input type="text" id="first" name="first_name" autocomplete="given-name" maxlength="80" aria-describedby="e-first"><p class="err" id="e-first"></p></div>
+      <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
+      <div class="hp" aria-hidden="true"><label for="company">Company</label><input type="text" id="company" name="company" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit">Email me the meal plan</button>
+      <p class="small">You'll also get one short email a day for 7 days about how to use it, and after that my regular emails. You can unsubscribe at any time.</p>
+    </form>
+  </div>
+</div></header>
+<footer><div class="wrap"><p>This is what Julian eats, not a plan made for your body and not medical advice. © 2027 Jacked Vegans</p></div></footer>
+<script>
+(function(){
+  var local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname), q=new URLSearchParams(location.search);
+  var API=local?'/api/meal-plan':'https://jv-intake.julianhierro.workers.dev/meal-plan';
+  var f=document.getElementById('form'),b=f.querySelector('button'),label=b.textContent,$=function(i){return document.getElementById(i)};
+  function err(k,m){$('e-'+k).textContent=m||'';if($(k))$(k).setAttribute('aria-invalid',m?'true':'false')}
+  ['first','email'].forEach(function(k){$(k).addEventListener('input',function(){err(k,'')})});
+  window.addEventListener('pageshow',function(){b.disabled=false;b.textContent=label});
+  f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;
+    var first=$('first').value.trim(),email=$('email').value.trim(),okMail=/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email);err('form','');
+    err('first',first?'':'Please type your first name.');
+    err('email',okMail?'':(email?'That email looks wrong. Please check it, because the meal plan goes there.':'Please type your email, because the meal plan goes there.'));
+    if(!first||!okMail){$(first?'email':'first').focus();return}
+    b.disabled=true;b.textContent='Sending...';
+    var body={first_name:first,email:email,_hp:$('company').value};if(q.get('jvtest')==='1')body._hp='test';
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(q.get(k))body[k]=q.get(k)});
+    try{var r=new URL(document.referrer).hostname;if(r!==location.hostname)body.ref=r}catch(x){}
+    var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal})
+      .then(function(r){return r.json().then(function(d){if(!r.ok||!d.ok)throw 0})})
+      .then(function(){clearTimeout(t);try{sessionStorage.setItem('mp_email',email);sessionStorage.setItem('mp_first',first)}catch(x){}
+        try{window.jvTrack&&jvTrack('Lead',{content_name:'Meal plan'})}catch(x){}
+        location.href='thanks/'+(q.get('jvtest')==='1'?'?jvtest=1':'')})
+      .catch(function(){clearTimeout(t);err('form','That did not go through, so nothing was sent. Please try again in a minute.');b.disabled=false;b.textContent=label});
+  });
+})();
+</script></body></html>
